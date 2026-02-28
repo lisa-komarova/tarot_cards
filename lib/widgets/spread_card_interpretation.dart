@@ -1,29 +1,30 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:taro_cards/database/cards_database.dart';
 import 'package:taro_cards/models/spread_card_interpretation.dart';
-import 'package:taro_cards/models/tarot_card.dart';
+import '../s.dart';
 
-import '../bloc/locale_bloc.dart';
-import '../l10n/app_localizations.dart';
-
-/// Displays a collapsible year spread interpretation
-/// for a single tarot card.
+/// Displays a collapsible section with tarot card interpretations
+/// for a specific spread.
 ///
-/// The widget loads localized interpretations from the database
-/// and animates their expansion and collapse.
-class YearSpread extends StatefulWidget {
-  /// Tarot card for which the year spread is displayed.
-  final TarotCard taroCard;
+/// The widget:
+/// - Accepts a [Future] that provides a list of [SpreadCardInterpretation]
+/// - Shows a loading indicator while data is loading
+/// - Animates expansion and collapse of the content
+/// - Displays position title, orientation, and interpretation text
+class SpreadCardInterpretationWidget extends StatefulWidget {
+  final Future<List<SpreadCardInterpretation>> future;
+  final String title;
 
-  const YearSpread({super.key, required this.taroCard});
+  const SpreadCardInterpretationWidget(
+      {super.key, required this.future, required this.title});
 
   @override
-  State<YearSpread> createState() => _YearSpreadState();
+  State<SpreadCardInterpretationWidget> createState() =>
+      _SpreadCardInterpretationWidgetState();
 }
 
-class _YearSpreadState extends State<YearSpread>
+class _SpreadCardInterpretationWidgetState
+    extends State<SpreadCardInterpretationWidget>
     with SingleTickerProviderStateMixin {
   static const _color = Colors.white;
 
@@ -32,12 +33,10 @@ class _YearSpreadState extends State<YearSpread>
     duration: const Duration(milliseconds: 300),
   );
 
-  /// Cached future that loads year spread interpretations
-  /// from the local database.
+  /// Cached future containing interpretations for the current spread.
   late final Future<List<SpreadCardInterpretation>> _future;
 
-  /// Toggles the visibility of the year spread content
-  /// by playing the animation forward or in reverse
+  /// Toggles expansion and collapse animation.
   void _toggle() {
     if (_controller.isDismissed) {
       _controller.forward();
@@ -49,17 +48,7 @@ class _YearSpreadState extends State<YearSpread>
   @override
   void initState() {
     super.initState();
-    _future = _loadYearReading();
-  }
-
-  Future<List<SpreadCardInterpretation>> _loadYearReading() async {
-    final locale = context.read<LocaleBloc>().state.languageCode;
-
-    return await TarotCardsDatabase.instance.readYearReading(
-          widget.taroCard.cardId,
-          locale,
-        ) ??
-        [];
+    _future = widget.future;
   }
 
   @override
@@ -89,7 +78,7 @@ class _YearSpreadState extends State<YearSpread>
     );
   }
 
-  /// Builds the animated content of the year spread.
+  /// Builds the animated content of the spread section.
   ///
   /// Includes a tappable header and a list of interpretations
   /// revealed using a size transition animation.
@@ -116,7 +105,7 @@ class _YearSpreadState extends State<YearSpread>
                   children: [
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).yearReading,
+                        widget.title,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
@@ -152,14 +141,14 @@ class _YearSpreadState extends State<YearSpread>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        item.position,
+                        "${item.position} - "
+                        "${item.orientation == 'upright' ? S.of(context).upright : S.of(context).reversed}",
                         textAlign: TextAlign.center,
                         style: Theme.of(context)
                             .textTheme
                             .titleLarge!
                             .copyWith(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 8),
                       Text(
                         item.text,
                         style: Theme.of(context)

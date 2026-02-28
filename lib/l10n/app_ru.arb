@@ -1,7 +1,7 @@
 {
   "title": "Значение карт таро",
   "theGeneralMeaning": "общее значение",
-  "uprigth": "прямое положение: ",
+  "upright": "прямое положение: ",
   "reversed": "обратное положение: ",
   "loveMeaning": "значение в любви и отношениях",
   "situationOrQuestion": "в ситуации и вопросе",
@@ -28,5 +28,6 @@
   "pentacles": "Пентакли",
   "cardsdb": "cards.db",
   "chooseLang" : "Выберите язык",
-  "yearReading" : "прогноз на 2026 год"
+  "yearReading" : "прогноз на 2026 год",
+  "celticCross" : "кельтский крест"
 }

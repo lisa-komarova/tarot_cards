@@ -9,18 +9,20 @@ class SpreadCardInterpretationsFields {
   static final List<String> values = [
     id,
     spreadId,
-    positionId,
+    positionTitle,
     cardId,
     text,
+    orientation,
   ];
 
   /// Subset of columns used for English localization.
   static final List<String> valuesEn = [
     id,
     spreadId,
-    positionId,
+    positionTitle,
     cardId,
     textEn,
+    orientation,
   ];
 
   /// Unique identifier of the interpretation record.
@@ -30,7 +32,7 @@ class SpreadCardInterpretationsFields {
   static const spreadId = 'spreadId';
 
   /// Position of the card within the spread.
-  static const positionId = 'positionId';
+  static const positionTitle = 'positionTitle';
 
   /// Foreign key linking to a tarot card.
   static const cardId = 'cardId';
@@ -40,10 +42,14 @@ class SpreadCardInterpretationsFields {
 
   /// Interpretation text in English.
   static const textEn = 'textEn';
+
+  /// Card orientation for which this interpretation applies.
+  /// Possible values: 'upright' or 'reversed'.
+  static const orientation = 'orientation';
 }
 
-/// Model representing the interpretation of a tarot card
-/// for a specific spread and position.
+/// Represents a tarot card interpretation
+/// within a specific spread and position.
 class SpreadCardInterpretation {
   /// Unique identifier of the interpretation record.
   final int? id;
@@ -60,23 +66,27 @@ class SpreadCardInterpretation {
   /// Interpretation text of the card in the local language.
   final String text;
 
+  /// Orientation of the card for this interpretation.
+  /// Typically 'upright' or 'reversed'.
+  final String orientation;
+
   const SpreadCardInterpretation({
     this.id,
     required this.spreadId,
     required this.position,
     required this.cardId,
     required this.text,
+    required this.orientation,
   });
 
   /// Converts this interpretation into a JSON-compatible map.
-  ///
-  /// Useful for database storage or serialization.
   Map<String, Object?> toJson() => {
         SpreadCardInterpretationsFields.id: id,
         SpreadCardInterpretationsFields.spreadId: spreadId,
-        SpreadCardInterpretationsFields.positionId: position,
+        SpreadCardInterpretationsFields.positionTitle: position,
         SpreadCardInterpretationsFields.cardId: cardId,
         SpreadCardInterpretationsFields.text: text,
+        SpreadCardInterpretationsFields.orientation: orientation,
       };
 
   /// Creates a [SpreadCardInterpretation] instance from a JSON map.
@@ -87,23 +97,24 @@ class SpreadCardInterpretation {
       id: json[SpreadCardInterpretationsFields.id] as int? ?? 0,
       spreadId: json[SpreadCardInterpretationsFields.spreadId] as int? ?? 0,
       position:
-          json[SpreadCardInterpretationsFields.positionId] as String? ?? "",
+          json[SpreadCardInterpretationsFields.positionTitle] as String? ?? "",
       cardId: json[SpreadCardInterpretationsFields.cardId] as int? ?? 0,
       text: json[SpreadCardInterpretationsFields.text] != null
           ? json[SpreadCardInterpretationsFields.text] as String? ?? ''
           : json[SpreadCardInterpretationsFields.textEn] as String? ?? '',
+      orientation:
+          json[SpreadCardInterpretationsFields.orientation] as String? ?? "",
     );
   }
 
   /// Creates a copy of this interpretation with optional updated fields.
-  ///
-  /// Useful for immutability and state updates.
   SpreadCardInterpretation copy({
     int? id,
     int? spreadId,
     String? position,
     int? cardId,
     String? text,
+    String? orientation,
   }) =>
       SpreadCardInterpretation(
         id: id ?? this.id,
@@ -111,5 +122,6 @@ class SpreadCardInterpretation {
         position: position ?? this.position,
         cardId: cardId ?? this.cardId,
         text: text ?? this.text,
+        orientation: orientation ?? this.orientation,
       );
 }

@@ -20,7 +20,7 @@ class _CardValueWidgetState extends State<CardValueWidget> {
     if (widget.title == AppLocalizations.of(context).theGeneralMeaning)
       return Column(
         children: [
-          Text(AppLocalizations.of(context).uprigth,
+          Text(AppLocalizations.of(context).upright,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
@@ -45,7 +45,7 @@ class _CardValueWidgetState extends State<CardValueWidget> {
     if (widget.title == AppLocalizations.of(context).loveMeaning)
       return Column(
         children: [
-          Text(AppLocalizations.of(context).uprigth,
+          Text(AppLocalizations.of(context).upright,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
@@ -70,7 +70,7 @@ class _CardValueWidgetState extends State<CardValueWidget> {
     if (widget.title == AppLocalizations.of(context).situationOrQuestion)
       return Column(
         children: [
-          Text(AppLocalizations.of(context).uprigth,
+          Text(AppLocalizations.of(context).upright,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
@@ -95,7 +95,7 @@ class _CardValueWidgetState extends State<CardValueWidget> {
     if (widget.title == AppLocalizations.of(context).health)
       return Column(
         children: [
-          Text(AppLocalizations.of(context).uprigth,
+          Text(AppLocalizations.of(context).upright,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
@@ -136,7 +136,7 @@ class _CardValueWidgetState extends State<CardValueWidget> {
     if (widget.title == AppLocalizations.of(context).yesOrNo)
       return Column(
         children: [
-          Text(AppLocalizations.of(context).uprigth,
+          Text(AppLocalizations.of(context).upright,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!

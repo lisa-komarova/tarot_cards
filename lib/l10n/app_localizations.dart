@@ -110,11 +110,11 @@ abstract class AppLocalizations {
   /// **'the general meaning'**
   String get theGeneralMeaning;
 
-  /// No description provided for @uprigth.
+  /// No description provided for @upright.
   ///
   /// In en, this message translates to:
-  /// **'uprigth:'**
-  String get uprigth;
+  /// **'upright:'**
+  String get upright;
 
   /// No description provided for @reversed.
   ///
@@ -277,6 +277,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'tarot reading for 2026'**
   String get yearReading;
+
+  /// No description provided for @celticCross.
+  ///
+  /// In en, this message translates to:
+  /// **'celtic cross'**
+  String get celticCross;
 }
 
 class _AppLocalizationsDelegate

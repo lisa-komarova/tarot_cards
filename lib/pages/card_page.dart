@@ -9,10 +9,11 @@ import 'package:taro_cards/widgets/ad_widget.dart';
 import 'package:taro_cards/widgets/card_value_button_animated.dart';
 import 'package:taro_cards/widgets/combination_widget.dart';
 import 'package:taro_cards/widgets/source_widget.dart';
-import 'package:taro_cards/widgets/year_spread.dart';
+import 'package:taro_cards/widgets/spread_card_interpretation.dart';
 
 import '../bloc/locale_bloc.dart';
 import '../bloc/tarot_card_bloc.dart';
+import '../database/cards_database.dart';
 import '../l10n/app_localizations.dart';
 
 /// A page that displays detailed information about a tarot card,
@@ -131,7 +132,6 @@ class _CardPageState extends State<CardPage> {
           ),
           Column(
             children: [
-              YearSpread(taroCard: taroCard),
               CardValueButtonAnimated(
                 title: AppLocalizations.of(context).theGeneralMeaning,
                 taroCard: taroCard,
@@ -159,6 +159,13 @@ class _CardPageState extends State<CardPage> {
               CardValueButtonAnimated(
                 title: AppLocalizations.of(context).yesOrNo,
                 taroCard: taroCard,
+              ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).celticCross,
+                future: TarotCardsDatabase.instance
+                    .readCelticCross(taroCard.cardId,
+                        context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
               ),
               CombinationWidget(
                 taroCard: taroCard,

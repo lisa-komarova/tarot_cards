@@ -1,7 +1,7 @@
 {
   "title": "Tarot card meanings",
   "theGeneralMeaning": "the general meaning",
-  "uprigth": "uprigth:",
+  "upright": "upright:",
   "reversed": "reversed:",
   "loveMeaning": "love meaning",
   "situationOrQuestion": "situation or question",
@@ -28,5 +28,6 @@
   "pentacles": "Pentacles",
   "cardsdb": "cards_en.db",
   "chooseLang" : "Choose language",
-  "yearReading" : "tarot reading for 2026"
+  "yearReading" : "tarot reading for 2026",
+  "celticCross" : "celtic cross"
 }

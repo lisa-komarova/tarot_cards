@@ -147,6 +147,37 @@ class TarotCardsDatabase {
     }
   }
 
+  /// Retrieves celtic cross reading for a specific card.
+  ///
+  /// Returns a list of [SpreadCardInterpretation] objects for each position in a spread.
+  Future<List<SpreadCardInterpretation>?> readCelticCross(
+      int cardId, String locale) async {
+    final db = await database;
+    final isEn = locale == 'en';
+    final result = await db.rawQuery('''
+          SELECT 
+            sci.id,
+            sci.spreadId,
+            sp.title ${isEn ? 'AS positionTitle' : 'AS positionTitle'},
+            sci.cardId,
+            ${isEn ? 'sci.textEn AS text' : 'sci.text AS text'},
+            sci.orientation
+          FROM SpreadCardInterpretations sci
+          JOIN Spreads s ON s.spreadId = sci.spreadId
+          JOIN SpreadPositions sp ON sp.positionId = sci.positionId
+          WHERE s.spreadKey = ?
+            AND sci.cardId = ?
+          ORDER BY sp.orderIndex ASC
+        ''', ['celtic_cross', cardId]);
+    if (result.isNotEmpty) {
+      return result
+          .map((json) => SpreadCardInterpretation.fromJson(json))
+          .toList();
+    } else {
+      return null;
+    }
+  }
+
   /// Retrieves all cards belonging to a specific category.
   ///
   /// [category] is the name of the category (e.g., "Major Arcana"),

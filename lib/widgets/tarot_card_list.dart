@@ -70,12 +70,16 @@ class _CardPageListState extends State<TaroCardsList> {
           onTap: (() async {
             incrementCardsShown();
             final number = await getNumberOfCardsShown();
-            if (number % 3 == 0) {
-              _loadInterstitialAd();
+
+            if (number % 3 == 0 && number != 0) {
               if (_interstitialAd != null) {
                 _interstitialAd?.show();
+                _interstitialAd = null;
+              } else {
+                _loadInterstitialAd();
               }
             }
+
             widget.editingController.clear();
             Navigator.push(
               context,
@@ -131,6 +135,22 @@ class _CardPageListState extends State<TaroCardsList> {
     return InterstitialAdLoader.create(
       onAdLoaded: (InterstitialAd interstitialAd) {
         _interstitialAd = interstitialAd;
+
+        _interstitialAd?.setAdEventListener(
+          eventListener: InterstitialAdEventListener(
+            onAdDismissed: () {
+              _interstitialAd = null;
+              _loadInterstitialAd();
+            },
+            onAdFailedToShow: (error) {
+              _interstitialAd = null;
+              _loadInterstitialAd();
+            },
+          ),
+        );
+      },
+      onAdFailedToLoad: (error) {
+        _interstitialAd = null;
       },
     );
   }

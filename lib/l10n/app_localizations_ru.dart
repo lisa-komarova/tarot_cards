@@ -15,7 +15,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get theGeneralMeaning => 'общее значение';
 
   @override
-  String get uprigth => 'прямое положение: ';
+  String get upright => 'прямое положение: ';
 
   @override
   String get reversed => 'обратное положение: ';
@@ -98,4 +98,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get yearReading => 'прогноз на 2026 год';
+
+  @override
+  String get celticCross => 'кельтский крест';
 }

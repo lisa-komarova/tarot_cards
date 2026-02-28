@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theGeneralMeaning => 'the general meaning';
 
   @override
-  String get uprigth => 'uprigth:';
+  String get upright => 'upright:';
 
   @override
   String get reversed => 'reversed:';
@@ -98,4 +98,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yearReading => 'tarot reading for 2026';
+
+  @override
+  String get celticCross => 'celtic cross';
 }
