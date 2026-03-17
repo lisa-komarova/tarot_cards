@@ -167,6 +167,20 @@ class _CardPageState extends State<CardPage> {
                         context.read<LocaleBloc>().state.languageCode)
                     .then((value) => value ?? []),
               ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).horseshoe,
+                future: TarotCardsDatabase.instance
+                    .readHorseshoe(taroCard.cardId,
+                        context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
+              ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).thougthsFeelingsActions,
+                future: TarotCardsDatabase.instance
+                    .readThoughtsFeelingsActions(taroCard.cardId,
+                        context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
+              ),
               CombinationWidget(
                 taroCard: taroCard,
               ),

@@ -101,4 +101,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get celticCross => 'celtic cross';
+
+  @override
+  String get horseshoe => 'horseshoe';
+
+  @override
+  String get thougthsFeelingsActions => 'thoughts feelings actions';
 }

@@ -283,6 +283,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'celtic cross'**
   String get celticCross;
+
+  /// No description provided for @horseshoe.
+  ///
+  /// In en, this message translates to:
+  /// **'horseshoe'**
+  String get horseshoe;
+
+  /// No description provided for @thougthsFeelingsActions.
+  ///
+  /// In en, this message translates to:
+  /// **'thoughts feelings actions'**
+  String get thougthsFeelingsActions;
 }
 
 class _AppLocalizationsDelegate

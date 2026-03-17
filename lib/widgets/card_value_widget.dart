@@ -25,21 +25,26 @@ class _CardValueWidgetState extends State<CardValueWidget> {
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![0]!.upward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![0]!.upward,
+                style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                      fontSize: 18,
+                    )),
+          ),
           Text(AppLocalizations.of(context).reversed,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![0]!.downward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![0]!.downward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
         ],
       );
     if (widget.title == AppLocalizations.of(context).loveMeaning)
@@ -50,21 +55,27 @@ class _CardValueWidgetState extends State<CardValueWidget> {
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![1]!.upward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![1]!.upward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
           Text(AppLocalizations.of(context).reversed,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![1]!.downward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![1]!.downward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
         ],
       );
     if (widget.title == AppLocalizations.of(context).situationOrQuestion)
@@ -75,21 +86,27 @@ class _CardValueWidgetState extends State<CardValueWidget> {
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![2]!.upward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![2]!.upward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
           Text(AppLocalizations.of(context).reversed,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![2]!.downward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![2]!.downward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
         ],
       );
     if (widget.title == AppLocalizations.of(context).health)
@@ -100,38 +117,52 @@ class _CardValueWidgetState extends State<CardValueWidget> {
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![6]!.upward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![6]!.upward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
           Text(AppLocalizations.of(context).reversed,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![6]!.downward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![6]!.downward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
         ],
       );
     if (widget.title == AppLocalizations.of(context).cardOfTheDay)
       return Column(
         children: [
-          Text(widget.cardValues![3]!.upward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![3]!.upward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
         ],
       );
     if (widget.title == AppLocalizations.of(context).advice)
       return Column(children: [
-        Text(widget.cardValues![4]!.upward,
-            style:
-                Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18)),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(widget.cardValues![4]!.upward,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge!
+                  .copyWith(fontSize: 18)),
+        ),
       ]);
     if (widget.title == AppLocalizations.of(context).yesOrNo)
       return Column(
@@ -141,21 +172,27 @@ class _CardValueWidgetState extends State<CardValueWidget> {
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![5]!.upward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![5]!.upward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
           Text(AppLocalizations.of(context).reversed,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
                   .copyWith(fontWeight: FontWeight.bold)),
-          Text(widget.cardValues![5]!.downward,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(widget.cardValues![5]!.downward,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge!
+                    .copyWith(fontSize: 18)),
+          ),
           const SizedBox(
             height: 10,
           ),

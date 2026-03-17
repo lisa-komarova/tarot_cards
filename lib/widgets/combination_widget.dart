@@ -32,10 +32,8 @@ class _CombinationWidgetState extends State<CombinationWidget>
     duration: const Duration(milliseconds: 300),
   );
 
-  bool isLoading = true;
-
   /// Currently selected second tarot card.
-  late TarotCard _secondCard;
+  TarotCard? _secondCard;
 
   /// List of all available tarot cards except the primary one.
   List<TarotCard> _taroCards = [];
@@ -43,7 +41,8 @@ class _CombinationWidgetState extends State<CombinationWidget>
   /// Future that loads all tarot cards from the database.
   late final Future<List<TarotCard>> _loadedTaroCards;
 
-  late CardCombination _cardCombintaion;
+  /// Current card combination interpretation.
+  CardCombination? _cardCombination;
 
   /// Controller used for filtering cards inside the dialog.
   final TextEditingController _searchController = TextEditingController();
@@ -59,57 +58,68 @@ class _CombinationWidgetState extends State<CombinationWidget>
   }
 
   @override
+  void initState() {
+    super.initState();
+    _loadedTaroCards = _readTaroCards();
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  @override
-  void initState() {
-    _loadedTaroCards = _readTaroCards();
-    setState(() {
-      isLoading = false;
-    });
-    super.initState();
-  }
-
   /// Loads the interpretation for the selected
   /// combination of two tarot cards.
-  void _readCardCombination() async {
-    var cardCombintaion = (await TarotCardsDatabase.instance.readCombination(
-        widget.taroCard,
-        _secondCard,
-        context.read<LocaleBloc>().state.languageCode))!;
+  Future<void> _readCardCombination() async {
+    if (_secondCard == null) return;
+
+    final result = await TarotCardsDatabase.instance.readCombination(
+      widget.taroCard,
+      _secondCard!,
+      context.read<LocaleBloc>().state.languageCode,
+    );
+
+    if (!mounted) return;
+
     setState(() {
-      _cardCombintaion = cardCombintaion;
+      _cardCombination = result;
     });
   }
 
   /// Loads all tarot cards from the database,
-  /// excluding the primary card.
+  /// excluding the primary card, and initializes
+  /// the default second card.
   Future<List<TarotCard>> _readTaroCards() async {
     final locale = context.read<LocaleBloc>().state;
-    final List<TarotCard> allTaroCards =
+
+    final allCards =
         await TarotCardsDatabase.instance.readAllTaroCards(locale.languageCode);
-    allTaroCards.removeWhere((item) => item.cardId == widget.taroCard.cardId);
-    _secondCard = allTaroCards.first;
-    _readCardCombination();
-    return allTaroCards;
+
+    allCards.removeWhere((c) => c.cardId == widget.taroCard.cardId);
+
+    _secondCard = allCards.isNotEmpty ? allCards.first : null;
+
+    await _readCardCombination();
+
+    return allCards;
   }
 
   /// Updates the second card selection and reloads
   /// the corresponding card combination.
-  void _changeSecondCard(dynamic taroCardName) {
-    if (taroCardName != null) {
-      setState(() {
-        _secondCard = _taroCards
-            .where((item) => item.cardName == taroCardName)
-            .toList()
-            .first;
-      });
-      _readCardCombination();
-    }
+  void _changeSecondCard(String? name) {
+    if (name == null) return;
+
+    final selected = _taroCards.firstWhere((c) => c.cardName == name);
+
+    setState(() {
+      _secondCard = selected;
+      _cardCombination = null;
+    });
+
+    _readCardCombination();
+
     Navigator.of(context).pop();
   }
 
@@ -117,172 +127,124 @@ class _CombinationWidgetState extends State<CombinationWidget>
   Widget build(BuildContext context) {
     return Material(
       color: Theme.of(context).colorScheme.background,
-      child: FutureBuilder(
-          future: _loadedTaroCards,
-          builder: ((context, snapshot) {
-            if (snapshot.data != null) {
-              _taroCards = snapshot.data as List<TarotCard>;
-              List<String> taroCardsNames = [];
-              for (var card in _taroCards) {
-                taroCardsNames.add(card.cardName);
-              }
-              return buildCombination(taroCardsNames);
-            } else {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
-          })),
+      child: FutureBuilder<List<TarotCard>>(
+        future: _loadedTaroCards,
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          _taroCards = snapshot.data!;
+
+          final names = _taroCards.map((e) => e.cardName).toList();
+
+          return _buildCombination(names);
+        },
+      ),
     );
   }
 
-  Widget buildCombination(List<String> taroCardsNames) {
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: GestureDetector(
-          onTap: _toggleCard,
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (_, __) => Container(
-              height: 60,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: Color.lerp(
-                    _color, _color.withOpacity(0.4), _controller.value),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      AppLocalizations.of(context).combinationOfTwoCards,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  Transform.rotate(
-                    angle: pi * _controller.value,
-                    child: const Icon(
-                      Icons.arrow_drop_up,
-                      color: Color(0xFF5E017D),
-                      size: 60,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-      SizeTransition(
-        sizeFactor: CurvedAnimation(
-          parent: _controller,
-          curve: Curves.easeInOut,
-        ),
-        axisAlignment: -1,
-        child: Padding(
+  /// Builds the main combination UI layout,
+  /// including both cards and their interpretation.
+  Widget _buildCombination(List<String> names) {
+    return Column(
+      children: [
+        Padding(
           padding: const EdgeInsets.all(8.0),
-          child: SizedBox(
-            height: 300,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Первая карточка
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: GestureDetector(
+            onTap: _toggleCard,
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (_, __) => Container(
+                height: 60,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: Color.lerp(
+                      _color, _color.withOpacity(0.4), _controller.value),
+                ),
+                child: Row(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 10.0),
+                    Expanded(
                       child: Text(
-                        AppLocalizations.of(context).firstCard,
-                        textAlign: TextAlign.start,
+                        AppLocalizations.of(context).combinationOfTwoCards,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
-                    Container(
-                      height: 50,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.all(Radius.circular(15)),
-                      ),
-                      child: Center(
-                        child: Text(
-                          widget.taroCard.cardName,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
+                    Transform.rotate(
+                      angle: pi * _controller.value,
+                      child: const Icon(
+                        Icons.arrow_drop_up,
+                        color: Color(0xFF5E017D),
+                        size: 60,
                       ),
                     ),
                   ],
                 ),
-                Image.asset(
-                  'assets/icons/add.png',
-                  width: 25,
-                  height: 25,
+              ),
+            ),
+          ),
+        ),
+        SizeTransition(
+          sizeFactor: CurvedAnimation(
+            parent: _controller,
+            curve: Curves.easeInOut,
+          ),
+          axisAlignment: -1,
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              children: [
+                _buildCard(
+                  AppLocalizations.of(context).firstCard,
+                  widget.taroCard.cardName,
                 ),
-                // Вторая карточка
+                Padding(
+                  padding: const EdgeInsets.only(top: 5.0),
+                  child: Image.asset('assets/icons/add.png', width: 25),
+                ),
                 GestureDetector(
                   onTap: () {
-                    _buildCardCombinationDialog(
-                        context, taroCardsNames, _secondCard);
+                    if (_secondCard != null) {
+                      _buildCardCombinationDialog(context, names, _secondCard!);
+                    }
                   },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 10.0),
-                        child: Text(AppLocalizations.of(context).secondCard),
-                      ),
-                      Container(
-                        height: 50,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.all(Radius.circular(15)),
-                        ),
-                        child: Center(
-                          child: Text(
-                            _secondCard.cardName,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                      ),
-                    ],
+                  child: _buildCard(
+                    AppLocalizations.of(context).secondCard,
+                    _secondCard?.cardName ?? '...',
                   ),
                 ),
-                Image.asset(
-                  'assets/icons/equals.png',
-                  width: 25,
-                  height: 25,
+                Padding(
+                  padding: const EdgeInsets.only(top: 5.0),
+                  child: Image.asset('assets/icons/equals.png', width: 25),
                 ),
-                // Значение комбинации
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(left: 10.0),
+                      padding: const EdgeInsets.only(left: 10),
                       child: Text(AppLocalizations.of(context).meaning),
                     ),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: 50.0,
-                      ),
+                      constraints: BoxConstraints(minHeight: 50),
                       child: Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        decoration: const BoxDecoration(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.all(Radius.circular(15)),
+                          borderRadius: BorderRadius.circular(15),
                         ),
                         child: Center(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.vertical,
-                            child: Text(
-                              _cardCombintaion.value,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ),
+                          child: _cardCombination == null
+                              ? const SizedBox(
+                                  height: 30,
+                                  width: 30,
+                                  child: CircularProgressIndicator(),
+                                )
+                              : Text(
+                                  _cardCombination!.value,
+                                  textAlign: TextAlign.center,
+                                ),
                         ),
                       ),
                     ),
@@ -292,8 +254,29 @@ class _CombinationWidgetState extends State<CombinationWidget>
             ),
           ),
         ),
-      )
-    ]);
+      ],
+    );
+  }
+
+  /// Builds a card display block with a title and value.
+  Widget _buildCard(String title, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: Text(title),
+        ),
+        Container(
+          height: 50,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Center(child: Text(value)),
+        ),
+      ],
+    );
   }
 
   /// Builds a dialog allowing the user to select

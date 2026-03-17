@@ -53,6 +53,13 @@ class _CardPageListState extends State<TaroCardsList> {
     _loadInterstitialAd();
   }
 
+  /// disposes the interstitial ad.
+  @override
+  void dispose() {
+    _interstitialAd?.destroy();
+    super.dispose();
+  }
+
   /// Builds a grid view displaying tarot card previews.
   ///
   /// Each card is tappable and triggers navigation
@@ -67,31 +74,49 @@ class _CardPageListState extends State<TaroCardsList> {
       itemCount: widget.taroCards.length,
       itemBuilder: (BuildContext ctx, index) {
         return GestureDetector(
-          onTap: (() async {
-            incrementCardsShown();
+          onTap: () async {
+            await incrementCardsShown();
             final number = await getNumberOfCardsShown();
 
-            if (number % 3 == 0 && number != 0) {
-              if (_interstitialAd != null) {
-                _interstitialAd?.show();
-                _interstitialAd = null;
-              } else {
-                _loadInterstitialAd();
-              }
+            void openCard() {
+              widget.editingController.clear();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      CardPage(cardId: widget.taroCards[index].cardId),
+                ),
+              );
+
+              context.read<TarotCardBloc>().add(
+                    LoadTarotCardWithValues(
+                      widget.taroCards[index].cardId,
+                      context.read<LocaleBloc>().state.languageCode,
+                    ),
+                  );
             }
 
-            widget.editingController.clear();
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    CardPage(cardId: widget.taroCards[index].cardId),
-              ),
-            );
-            context.read<TarotCardBloc>().add(LoadTarotCardWithValues(
-                widget.taroCards[index].cardId,
-                context.read<LocaleBloc>().state.languageCode));
-          }),
+            if (number % 3 == 0 && number != 0 && _interstitialAd != null) {
+              _interstitialAd!.setAdEventListener(
+                eventListener: InterstitialAdEventListener(
+                  onAdDismissed: () {
+                    _interstitialAd = null;
+                    _loadInterstitialAd();
+                    openCard();
+                  },
+                  onAdFailedToShow: (error) {
+                    _interstitialAd = null;
+                    _loadInterstitialAd();
+                    openCard();
+                  },
+                ),
+              );
+
+              _interstitialAd!.show();
+            } else {
+              openCard();
+            }
+          },
           child: Container(
             margin: const EdgeInsets.all(10),
             alignment: Alignment.center,
@@ -151,6 +176,9 @@ class _CardPageListState extends State<TaroCardsList> {
       },
       onAdFailedToLoad: (error) {
         _interstitialAd = null;
+        Future.delayed(const Duration(seconds: 2), () {
+          _loadInterstitialAd();
+        });
       },
     );
   }

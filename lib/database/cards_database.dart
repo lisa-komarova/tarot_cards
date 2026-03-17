@@ -158,7 +158,7 @@ class TarotCardsDatabase {
           SELECT 
             sci.id,
             sci.spreadId,
-            sp.title ${isEn ? 'AS positionTitle' : 'AS positionTitle'},
+            ${isEn ? 'sp.titleEn ' : 'sp.title'} AS positionTitle,
             sci.cardId,
             ${isEn ? 'sci.textEn AS text' : 'sci.text AS text'},
             sci.orientation
@@ -169,6 +169,68 @@ class TarotCardsDatabase {
             AND sci.cardId = ?
           ORDER BY sp.orderIndex ASC
         ''', ['celtic_cross', cardId]);
+    if (result.isNotEmpty) {
+      return result
+          .map((json) => SpreadCardInterpretation.fromJson(json))
+          .toList();
+    } else {
+      return null;
+    }
+  }
+
+  /// Retrieves horseshoe reading for a specific card.
+  ///
+  /// Returns a list of [SpreadCardInterpretation] objects for each position in a spread.
+  Future<List<SpreadCardInterpretation>?> readHorseshoe(
+      int cardId, String locale) async {
+    final db = await database;
+    final isEn = locale == 'en';
+    final result = await db.rawQuery('''
+          SELECT 
+            sci.id,
+            sci.spreadId,
+            ${isEn ? 'sp.titleEn ' : 'sp.title'} AS positionTitle,
+            sci.cardId,
+            ${isEn ? 'sci.textEn AS text' : 'sci.text AS text'},
+            sci.orientation
+          FROM SpreadCardInterpretations sci
+          JOIN Spreads s ON s.spreadId = sci.spreadId
+          JOIN SpreadPositions sp ON sp.positionId = sci.positionId
+          WHERE s.spreadKey = ?
+            AND sci.cardId = ?
+          ORDER BY sp.orderIndex ASC
+        ''', ['horseshoe', cardId]);
+    if (result.isNotEmpty) {
+      return result
+          .map((json) => SpreadCardInterpretation.fromJson(json))
+          .toList();
+    } else {
+      return null;
+    }
+  }
+
+  /// Retrieves thoughts feelings actions reading for a specific card.
+  ///
+  /// Returns a list of [SpreadCardInterpretation] objects for each position in a spread.
+  Future<List<SpreadCardInterpretation>?> readThoughtsFeelingsActions(
+      int cardId, String locale) async {
+    final db = await database;
+    final isEn = locale == 'en';
+    final result = await db.rawQuery('''
+          SELECT 
+            sci.id,
+            sci.spreadId,
+            ${isEn ? 'sp.titleEn ' : 'sp.title'} AS positionTitle,
+            sci.cardId,
+            ${isEn ? 'sci.textEn AS text' : 'sci.text AS text'},
+            sci.orientation
+          FROM SpreadCardInterpretations sci
+          JOIN Spreads s ON s.spreadId = sci.spreadId
+          JOIN SpreadPositions sp ON sp.positionId = sci.positionId
+          WHERE s.spreadKey = ?
+            AND sci.cardId = ?
+          ORDER BY sp.orderIndex ASC
+        ''', ['thoughts_feelings_actions', cardId]);
     if (result.isNotEmpty) {
       return result
           .map((json) => SpreadCardInterpretation.fromJson(json))

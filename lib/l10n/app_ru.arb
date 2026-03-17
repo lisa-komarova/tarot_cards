@@ -29,5 +29,7 @@
   "cardsdb": "cards.db",
   "chooseLang" : "Выберите язык",
   "yearReading" : "прогноз на 2026 год",
-  "celticCross" : "кельтский крест"
+  "celticCross" : "кельтский крест",
+  "horseshoe" : "подкова",
+  "thougthsFeelingsActions" : "мысли чувства действия"
 }

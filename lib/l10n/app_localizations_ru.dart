@@ -101,4 +101,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get celticCross => 'кельтский крест';
+
+  @override
+  String get horseshoe => 'подкова';
+
+  @override
+  String get thougthsFeelingsActions => 'мысли чувства действия';
 }
