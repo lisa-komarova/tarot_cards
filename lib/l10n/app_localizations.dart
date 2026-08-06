@@ -295,6 +295,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'thoughts feelings actions'**
   String get thougthsFeelingsActions;
+
+  /// No description provided for @cardMeaningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'card meaning'**
+  String get cardMeaningTitle;
 }
 
 class _AppLocalizationsDelegate

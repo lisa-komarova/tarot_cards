@@ -107,4 +107,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get thougthsFeelingsActions => 'мысли чувства действия';
+
+  @override
+  String get cardMeaningTitle => 'значение карты';
 }

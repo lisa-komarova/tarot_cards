@@ -1,3 +1,4 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,30 +35,26 @@ class _CardPageListState extends State<TaroCardsList> {
   InterstitialAd? _interstitialAd;
 
   /// Loader responsible for creating and loading interstitial ads.
-  late final Future<InterstitialAdLoader> _adLoader;
+  final _adLoader = InterstitialAdLoader();
 
   /// SharedPreferences key used to store
   /// the number of opened cards.
   static const _keyCards = 'numberOfCardsOpened';
+
+  /// Index of the last tapped card to ensure correct navigation
+  /// after an ad is dismissed.
+  int _lastSelectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     return buildTaroCards();
   }
 
-  /// prepares the interstitial ad loader.
+  /// Initializes the ad loader and triggers the first ad load.
   @override
   void initState() {
     super.initState();
-    _adLoader = _createInterstitialAdLoader();
     _loadInterstitialAd();
-  }
-
-  /// disposes the interstitial ad.
-  @override
-  void dispose() {
-    _interstitialAd?.destroy();
-    super.dispose();
   }
 
   /// Builds a grid view displaying tarot card previews.
@@ -74,79 +71,53 @@ class _CardPageListState extends State<TaroCardsList> {
       itemCount: widget.taroCards.length,
       itemBuilder: (BuildContext ctx, index) {
         return GestureDetector(
-          onTap: () async {
-            await incrementCardsShown();
-            final number = await getNumberOfCardsShown();
-
-            void openCard() {
-              widget.editingController.clear();
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      CardPage(cardId: widget.taroCards[index].cardId),
-                ),
-              );
-
-              context.read<TarotCardBloc>().add(
-                    LoadTarotCardWithValues(
-                      widget.taroCards[index].cardId,
-                      context.read<LocaleBloc>().state.languageCode,
-                    ),
-                  );
-            }
-
-            if (number % 3 == 0 && number != 0 && _interstitialAd != null) {
-              _interstitialAd!.setAdEventListener(
-                eventListener: InterstitialAdEventListener(
-                  onAdDismissed: () {
-                    _interstitialAd = null;
-                    _loadInterstitialAd();
-                    openCard();
-                  },
-                  onAdFailedToShow: (error) {
-                    _interstitialAd = null;
-                    _loadInterstitialAd();
-                    openCard();
-                  },
-                ),
-              );
-
-              _interstitialAd!.show();
-            } else {
-              openCard();
-            }
+          onTap: () {
+            _handleTap(index);
           },
           child: Container(
             margin: const EdgeInsets.all(10),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-                color: Colors.white, borderRadius: BorderRadius.circular(15)),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  spreadRadius: 3,
+                  offset: const Offset(0, 4),
+                )
+              ],
+            ),
             child: Column(
               children: [
                 Expanded(
                   child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      margin:
-                          const EdgeInsets.only(left: 10, right: 10, top: 10),
-                      decoration: BoxDecoration(
-                          color: const Color(0xFF5E017D),
-                          borderRadius: BorderRadius.circular(15)),
-                      child: FittedBox(
-                          fit: BoxFit.fitHeight,
-                          child: CachedNetworkImage(
-                            imageUrl: widget.taroCards[index].imagePath,
-                            errorWidget: (ctx, _, __) {
-                              return SizedBox();
-                            },
-                          ))),
+                    width: double.infinity,
+                    height: 300,
+                    margin: const EdgeInsets.only(
+                        left: 10, right: 10, top: 10,),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF5E017D),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: CachedNetworkImage(
+                        imageUrl: widget.taroCards[index].imagePath,
+                        fit: BoxFit.cover,
+                        errorWidget: (context, url, error) => const SizedBox(),
+                      ),
+                    ),
+                  ),
                 ),
-                Container(
-                    padding: const EdgeInsets.only(left: 10, bottom: 5),
+                Container(height: 40,
+                    padding: const EdgeInsets.only(left: 10, bottom: 5, right: 10),
                     child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(widget.taroCards[index].cardName,
+                        alignment: Alignment.center,
+                        child: AutoSizeText(widget.taroCards[index].cardName,
+                            maxLines: 2,
+                            minFontSize: 10,
                             style: Theme.of(context).textTheme.titleLarge)))
               ],
             ),
@@ -154,42 +125,16 @@ class _CardPageListState extends State<TaroCardsList> {
         );
       });
 
-  /// Creates an interstitial ad loader
-  /// and assigns the loaded ad instance.
-  Future<InterstitialAdLoader> _createInterstitialAdLoader() {
-    return InterstitialAdLoader.create(
-      onAdLoaded: (InterstitialAd interstitialAd) {
-        _interstitialAd = interstitialAd;
-
-        _interstitialAd?.setAdEventListener(
-          eventListener: InterstitialAdEventListener(
-            onAdDismissed: () {
-              _interstitialAd = null;
-              _loadInterstitialAd();
-            },
-            onAdFailedToShow: (error) {
-              _interstitialAd = null;
-              _loadInterstitialAd();
-            },
-          ),
-        );
-      },
-      onAdFailedToLoad: (error) {
-        _interstitialAd = null;
-        Future.delayed(const Duration(seconds: 2), () {
-          _loadInterstitialAd();
-        });
-      },
-    );
-  }
-
   /// Loads an interstitial advertisement.
   Future<void> _loadInterstitialAd() async {
-    final adLoader = await _adLoader;
-    await adLoader.loadAd(
-        adRequestConfiguration: const AdRequestConfiguration(
-            adUnitId:
-                'R-M-14552552-2')); // for debug you can use 'demo-interstitial-yandex'R-M-14552552-2
+    try {
+      _interstitialAd = await _adLoader.loadAd(
+        adRequest: AdRequest(adUnitId: 'R-M-14552552-2'),
+      );
+    } on AdRequestError catch (_) {
+      // Ad failed to load with AdRequestError.
+      // Attempting to load a new ad from the error handler is strongly discouraged.
+    }
   }
 
   /// Saves the number of opened cards
@@ -208,7 +153,47 @@ class _CardPageListState extends State<TaroCardsList> {
 
   /// Increments the stored number of opened cards.
   static Future<void> incrementCardsShown() async {
-    final current = await getNumberOfCardsShown();
+    int current = await getNumberOfCardsShown();
+    if (current > 1000) {
+      current = 0;
+    }
     await setNumberOfCardsShown(current + 1);
+  }
+
+  /// Navigates to the detailed card page and updates the TarotCardBloc.
+  ///
+  /// This method is called either directly when a card is tapped,
+  /// or after an interstitial ad has been dismissed/failed to show.
+  /// It uses [_lastSelectedIndex] to identify which card was selected.
+  void _navigateToCard() {
+    if (!mounted) return;
+
+    widget.editingController.clear();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            CardPage(cardId: widget.taroCards[_lastSelectedIndex].cardId),
+      ),
+    );
+
+    context.read<TarotCardBloc>().add(LoadTarotCardWithValues(
+        widget.taroCards[_lastSelectedIndex].cardId,
+        context.read<LocaleBloc>().state.languageCode));
+  }
+
+  /// Handles the tap event on a card, increments the counter,
+  /// and decides whether to show an ad or navigate directly.
+  void _handleTap(int index) async {
+    _lastSelectedIndex = index;
+    await incrementCardsShown();
+    final number = await getNumberOfCardsShown();
+
+    if (number % 4 == 0 && _interstitialAd != null) {
+      _interstitialAd!.show();
+    } else {
+      _navigateToCard();
+      if (number % 4 == 0) _loadInterstitialAd();
+    }
   }
 }

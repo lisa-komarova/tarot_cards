@@ -15,6 +15,7 @@ import '../bloc/locale_bloc.dart';
 import '../bloc/tarot_card_bloc.dart';
 import '../database/cards_database.dart';
 import '../l10n/app_localizations.dart';
+import '../s.dart';
 
 /// A page that displays detailed information about a tarot card,
 /// including its image, basic characteristics, meanings,
@@ -75,6 +76,27 @@ class _CardPageState extends State<CardPage> {
     return SingleChildScrollView(
       child: Column(
         children: [
+          AppBar(
+            title: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(S.of(context).cardMeaningTitle.toUpperCase(),
+                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF5E017D))),
+            ),
+            backgroundColor: Theme.of(context).colorScheme.background,
+            leading: IconButton(
+              onPressed: () {
+                context.read<TarotCardBloc>().add(LoadCardsByCategory(
+                    taroCard.category,
+                    context.read<LocaleBloc>().state.languageCode));
+                Navigator.of(context).pop();
+                FocusManager.instance.primaryFocus?.unfocus();
+              },
+              icon: Image.asset('assets/icons/back.png',
+                  color: const Color(0xFF5E017D)),
+            ),
+          ),
           const SizedBox(
             width: double.infinity,
             height: 10,
@@ -227,26 +249,59 @@ class _CardPageState extends State<CardPage> {
       child: Column(
         children: [
           Expanded(
+              child: GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return Dialog(
+                    backgroundColor: Colors.transparent,
+                    insetPadding: const EdgeInsets.all(20),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        InteractiveViewer(
+                          child: CachedNetworkImage(
+                            imageUrl: taroCard.imagePath,
+                            fit: BoxFit.contain,
+                            errorWidget: (context, url, error) =>
+                                const SizedBox(),
+                          ),
+                        ),
+                        Positioned(
+                          top: 10,
+                          right: 10,
+                          child: IconButton(
+                            icon: const Icon(Icons.close,
+                                color: Colors.white, size: 30),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
             child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                margin: const EdgeInsets.only(left: 10, right: 10, top: 10),
-                decoration: BoxDecoration(
-                    color: const Color(0xFF5E017D),
-                    borderRadius: BorderRadius.circular(15)),
-                child: FittedBox(
-                    fit: BoxFit.fitHeight,
-                    child: CachedNetworkImage(
-                      imageUrl: taroCard.imagePath,
-                      errorWidget: (context, url, error) => const SizedBox(),
-                    ))),
-          ),
-          Container(
-              padding: const EdgeInsets.only(left: 10, bottom: 5),
-              child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(taroCard.cardName,
-                      style: Theme.of(context).textTheme.titleLarge))),
+              width: double.infinity,
+              height: 300,
+              margin: const EdgeInsets.only(
+                  left: 10, right: 10, top: 10, bottom: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF5E017D),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: CachedNetworkImage(
+                  imageUrl: taroCard.imagePath,
+                  fit: BoxFit.cover,
+                  errorWidget: (context, url, error) => const SizedBox(),
+                ),
+              ),
+            ),
+          )),
         ],
       ),
     );

@@ -29,7 +29,7 @@ import 'bloc/tarot_card_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.initialize();
+  YandexAds.initialize();
   final prefs = await SharedPreferences.getInstance();
   final savedLocaleCode = await prefs.getString('locale');
   await TarotCardsDatabase().init();

@@ -107,4 +107,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thougthsFeelingsActions => 'thoughts feelings actions';
+
+  @override
+  String get cardMeaningTitle => 'card meaning';
 }
