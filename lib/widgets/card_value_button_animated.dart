@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:taro_cards/models/card_value.dart';
 import 'package:taro_cards/models/tarot_card.dart';
+import 'package:taro_cards/theme/theme.dart';
 import 'package:taro_cards/widgets/card_value_widget.dart';
 
 import '../bloc/locale_bloc.dart';
@@ -85,62 +86,83 @@ class _CardValueButtonAnimatedState extends State<CardValueButtonAnimated>
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: GestureDetector(
-            onTap: _toggleCard,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (_, __) => Container(
-                height: 60,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: _color.withOpacity(
-                    lerpDouble(1, 0.4, _controller.value)!,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    Transform.rotate(
-                      angle: pi * _controller.value,
-                      child: const Icon(
-                        Icons.arrow_drop_up,
-                        color: Color(0xFF5E017D),
-                        size: 60,
-                      ),
-                    ),
-                  ],
-                ),
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, __) {
+          return Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              color: Color.lerp(
+                _color,
+                AppColors.lavender,
+                _controller.value,
               ),
             ),
-          ),
-        ),
-        SizeTransition(
-          sizeFactor: CurvedAnimation(
-            parent: _controller,
-            curve: Curves.easeInOut,
-          ),
-          axisAlignment: -1,
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: isLoading
-                ? const CircularProgressIndicator()
-                : CardValueWidget(
-                    title: widget.title,
-                    cardValues: cardValues,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: _toggleCard,
+                  child: SizedBox(
+                    height: 60,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 15.0),
+                            child: Text(
+                              widget.title,
+                              textAlign: TextAlign.start,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge!
+                                  .copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                        ),
+                        Transform.rotate(
+                          angle: pi * _controller.value,
+                          child: const Icon(
+                            Icons.arrow_drop_up,
+                            color: Color(0xFF5E017D),
+                            size: 60,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-          ),
-        ),
-      ],
+                ),
+                SizeTransition(
+                  sizeFactor: CurvedAnimation(
+                    parent: _controller,
+                    curve: Curves.easeInOut,
+                  ),
+                  axisAlignment: -1,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: isLoading
+                        ? const Padding(
+                            padding: EdgeInsets.all(20),
+                            child: CircularProgressIndicator(),
+                          )
+                        : GestureDetector(
+                            onDoubleTap: _toggleCard,
+                            child: CardValueWidget(
+                              title: widget.title,
+                              cardValues: cardValues,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

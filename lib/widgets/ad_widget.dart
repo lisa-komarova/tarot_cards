@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:yandex_mobileads/mobile_ads.dart';
 
+import '../theme/theme.dart';
+
 ///A widget for displaying a banner ad
 class BannerAdvertisement extends StatefulWidget {
   final int screenWidth;
@@ -56,7 +58,7 @@ class _BannerAdvertisementState extends State<BannerAdvertisement> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Theme.of(context).colorScheme.background,
+      color: AppColors.background,
       width: double.infinity,
       child: _buildAd(),
     );

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:taro_cards/database/cards_database.dart';
 import 'package:taro_cards/models/card_combination.dart';
 import 'package:taro_cards/models/tarot_card.dart';
+import 'package:taro_cards/theme/theme.dart';
 
 import '../bloc/locale_bloc.dart';
 import '../l10n/app_localizations.dart';
@@ -126,7 +127,7 @@ class _CombinationWidgetState extends State<CombinationWidget>
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Theme.of(context).colorScheme.background,
+      color: AppColors.background,
       child: FutureBuilder<List<TarotCard>>(
         future: _loadedTaroCards,
         builder: (context, snapshot) {
@@ -147,114 +148,146 @@ class _CombinationWidgetState extends State<CombinationWidget>
   /// Builds the main combination UI layout,
   /// including both cards and their interpretation.
   Widget _buildCombination(List<String> names) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: GestureDetector(
-            onTap: _toggleCard,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (_, __) => Container(
-                height: 60,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: Color.lerp(
-                      _color, _color.withOpacity(0.4), _controller.value),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        AppLocalizations.of(context).combinationOfTwoCards,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    Transform.rotate(
-                      angle: pi * _controller.value,
-                      child: const Icon(
-                        Icons.arrow_drop_up,
-                        color: Color(0xFF5E017D),
-                        size: 60,
-                      ),
-                    ),
-                  ],
-                ),
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, __) {
+          return Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              color: Color.lerp(
+                _color,
+                AppColors.lavender,
+                _controller.value,
               ),
             ),
-          ),
-        ),
-        SizeTransition(
-          sizeFactor: CurvedAnimation(
-            parent: _controller,
-            curve: Curves.easeInOut,
-          ),
-          axisAlignment: -1,
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _buildCard(
-                  AppLocalizations.of(context).firstCard,
-                  widget.taroCard.cardName,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 5.0),
-                  child: Image.asset('assets/icons/add.png', width: 25),
-                ),
                 GestureDetector(
-                  onTap: () {
-                    if (_secondCard != null) {
-                      _buildCardCombinationDialog(context, names, _secondCard!);
-                    }
-                  },
-                  child: _buildCard(
-                    AppLocalizations.of(context).secondCard,
-                    _secondCard?.cardName ?? '...',
+                  onTap: _toggleCard,
+                  child: SizedBox(
+                    height: 60,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 8.0),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .combinationOfTwoCards,
+                              textAlign: TextAlign.start,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge!
+                                  .copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                        ),
+                        Transform.rotate(
+                          angle: pi * _controller.value,
+                          child: const Icon(
+                            Icons.arrow_drop_up,
+                            color: Color(0xFF5E017D),
+                            size: 60,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 5.0),
-                  child: Image.asset('assets/icons/equals.png', width: 25),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 10),
-                      child: Text(AppLocalizations.of(context).meaning),
-                    ),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: 50),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(15),
+                SizeTransition(
+                  sizeFactor: CurvedAnimation(
+                    parent: _controller,
+                    curve: Curves.easeInOut,
+                  ),
+                  axisAlignment: -1,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildCard(
+                          AppLocalizations.of(context).firstCard,
+                          widget.taroCard.cardName,
                         ),
-                        child: Center(
-                          child: _cardCombination == null
-                              ? const SizedBox(
-                                  height: 30,
-                                  width: 30,
-                                  child: CircularProgressIndicator(),
-                                )
-                              : Text(
-                                  _cardCombination!.value,
-                                  textAlign: TextAlign.center,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5.0),
+                          child: Image.asset(
+                            'assets/icons/add.png',
+                            width: 25,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            if (_secondCard != null) {
+                              _buildCardCombinationDialog(
+                                context,
+                                names,
+                                _secondCard!,
+                              );
+                            }
+                          },
+                          child: _buildCard(
+                            AppLocalizations.of(context).secondCard,
+                            _secondCard?.cardName ?? '...',
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5.0),
+                          child: Image.asset(
+                            'assets/icons/equals.png',
+                            width: 25,
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 10),
+                              child: Text(
+                                AppLocalizations.of(context).meaning,
+                              ),
+                            ),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: 50,
+                              ),
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(15),
                                 ),
+                                child: Center(
+                                  child: _cardCombination == null
+                                      ? const SizedBox(
+                                          height: 30,
+                                          width: 30,
+                                          child: CircularProgressIndicator(),
+                                        )
+                                      : Text(
+                                          _cardCombination!.value,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
-          ),
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
 

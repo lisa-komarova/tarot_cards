@@ -301,6 +301,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'card meaning'**
   String get cardMeaningTitle;
+
+  /// No description provided for @forkInTheRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'the fork in the road'**
+  String get forkInTheRoad;
+
+  /// No description provided for @situation3.
+  ///
+  /// In en, this message translates to:
+  /// **'situation spread — 3 cards'**
+  String get situation3;
+
+  /// No description provided for @stationForTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'station for two'**
+  String get stationForTwo;
+
+  /// No description provided for @union.
+  ///
+  /// In en, this message translates to:
+  /// **'finding new love '**
+  String get union;
+
+  /// No description provided for @spread.
+  ///
+  /// In en, this message translates to:
+  /// **'spread'**
+  String get spread;
+
+  /// No description provided for @card.
+  ///
+  /// In en, this message translates to:
+  /// **'card'**
+  String get card;
+
+  /// No description provided for @spreadAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'guidance'**
+  String get spreadAdvice;
+
+  /// No description provided for @spreadLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'card positions'**
+  String get spreadLayout;
+
+  /// No description provided for @spreadUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'when to use'**
+  String get spreadUsage;
+
+  /// No description provided for @spreadDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'spread overview'**
+  String get spreadDescription;
 }
 
 class _AppLocalizationsDelegate

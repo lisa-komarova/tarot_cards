@@ -53,3 +53,6 @@ android {
 flutter {
     source = "../.."
 }
+dependencies {
+    implementation("com.yandex.ads.mediation:mobileads-mytarget:5.45.3.4")
+}

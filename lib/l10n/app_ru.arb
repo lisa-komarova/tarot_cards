@@ -32,5 +32,15 @@
   "celticCross" : "кельтский крест",
   "horseshoe" : "подкова",
   "thougthsFeelingsActions" : "мысли чувства действия",
-  "cardMeaningTitle" : "значение карты"
+  "cardMeaningTitle" : "значение карты",
+  "forkInTheRoad" : "развилка",
+  "situation3" : "расклад на ситуацию — 3 карты",
+  "stationForTwo" : "вокзал для двоих",
+  "union" : "новый союз",
+  "spread" : "расклад",
+  "card" : "карта",
+  "spreadAdvice" : "совет",
+  "spreadLayout" : "позиции карт",
+  "spreadUsage" : "когда использовать",
+  "spreadDescription" : "описание"
 }

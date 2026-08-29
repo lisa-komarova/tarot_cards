@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:taro_cards/bloc/tarot_card_bloc.dart';
 import 'package:taro_cards/bloc/tarot_card_state.dart';
+import 'package:taro_cards/theme/theme.dart';
 import 'package:taro_cards/widgets/tarot_card_list.dart';
 import 'package:taro_cards/widgets/custom_app_bar.dart';
 import '../bloc/locale_bloc.dart';
@@ -82,7 +83,7 @@ class _CardsListState extends State<MainPage> {
 
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.background,
+        backgroundColor: AppColors.background,
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(90),
           child: Row(
@@ -142,7 +143,8 @@ class _CardsListState extends State<MainPage> {
                   child: Center(
                     child: Text(
                       currentLocale.languageCode.toUpperCase(),
-                      style: const TextStyle(fontSize: 24, color: Colors.white),
+                      style: const TextStyle(
+                          fontSize: 24, color: AppColors.textPrimary),
                     ),
                   ),
                 ),

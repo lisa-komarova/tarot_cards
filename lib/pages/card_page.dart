@@ -1,14 +1,15 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:float_column/float_column.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:taro_cards/bloc/tarot_card_event.dart';
 import 'package:taro_cards/bloc/tarot_card_state.dart';
 import 'package:taro_cards/models/card_value.dart';
 import 'package:taro_cards/models/tarot_card.dart';
+import 'package:taro_cards/theme/theme.dart';
 import 'package:taro_cards/widgets/ad_widget.dart';
 import 'package:taro_cards/widgets/card_value_button_animated.dart';
 import 'package:taro_cards/widgets/combination_widget.dart';
-import 'package:taro_cards/widgets/source_widget.dart';
 import 'package:taro_cards/widgets/spread_card_interpretation.dart';
 
 import '../bloc/locale_bloc.dart';
@@ -51,7 +52,7 @@ class _CardPageState extends State<CardPage> {
       },
       child: SafeArea(
         child: Container(
-          color: Theme.of(context).colorScheme.background,
+          color: AppColors.background,
           width: double.infinity,
           child: BlocBuilder<TarotCardBloc, TarotCardState>(
               builder: (context, state) {
@@ -82,9 +83,9 @@ class _CardPageState extends State<CardPage> {
               child: Text(S.of(context).cardMeaningTitle.toUpperCase(),
                   style: Theme.of(context).textTheme.titleLarge!.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF5E017D))),
+                      color: AppColors.primaryDark)),
             ),
-            backgroundColor: Theme.of(context).colorScheme.background,
+            backgroundColor: AppColors.background,
             leading: IconButton(
               onPressed: () {
                 context.read<TarotCardBloc>().add(LoadCardsByCategory(
@@ -94,7 +95,7 @@ class _CardPageState extends State<CardPage> {
                 FocusManager.instance.primaryFocus?.unfocus();
               },
               icon: Image.asset('assets/icons/back.png',
-                  color: const Color(0xFF5E017D)),
+                  color: AppColors.primaryDark),
             ),
           ),
           const SizedBox(
@@ -106,49 +107,32 @@ class _CardPageState extends State<CardPage> {
           ),
           Padding(
             padding: const EdgeInsets.all(10.0),
-            child: Row(
+            child: FloatColumn(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 200,
-                  height: 345,
+                // Виджет, который будет обтекаться текстом
+                Floatable(
+                  float: FCFloat.left,
+
+                  margin: const EdgeInsets.only(
+                      right: 10.0, bottom: 10.0), // Отступы от текста
                   child: _buildTaroCardImage(),
                 ),
-                Expanded(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: 345,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(10.0),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildCardCharacteristic(
-                                AppLocalizations.of(context).cardName,
-                                taroCard.cardName),
-                            _buildCardCharacteristic(
-                                AppLocalizations.of(context).category,
-                                taroCard.category),
-                            if (taroCard.category ==
-                                AppLocalizations.of(context).majorArcana)
-                              _buildCardCharacteristic(
-                                  AppLocalizations.of(context).number,
-                                  (taroCard.cardId - 1).toString()),
-                            _buildCardCharacteristic(
-                                AppLocalizations.of(context).uprigthCapital,
-                                taroCard.upward),
-                            _buildCardCharacteristic(
-                                AppLocalizations.of(context).reversedCapital,
-                                taroCard.downward),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                )
+                // Элементы текста идут последовательно, а не в Column
+                _buildCardCharacteristic(
+                    AppLocalizations.of(context).cardName, taroCard.cardName),
+                _buildCardCharacteristic(
+                    AppLocalizations.of(context).category, taroCard.category),
+                if (taroCard.category ==
+                    AppLocalizations.of(context).majorArcana)
+                  _buildCardCharacteristic(AppLocalizations.of(context).number,
+                      (taroCard.cardId - 1).toString()),
+                _buildCardCharacteristic(
+                    AppLocalizations.of(context).uprigthCapital,
+                    taroCard.upward),
+                _buildCardCharacteristic(
+                    AppLocalizations.of(context).reversedCapital,
+                    taroCard.downward),
               ],
             ),
           ),
@@ -184,23 +168,93 @@ class _CardPageState extends State<CardPage> {
               ),
               SpreadCardInterpretationWidget(
                 title: AppLocalizations.of(context).celticCross,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'celtic_cross',
+                  Localizations.localeOf(context).languageCode,
+                ),
                 future: TarotCardsDatabase.instance
-                    .readCelticCross(taroCard.cardId,
-                        context.read<LocaleBloc>().state.languageCode)
+                    .readSpreadReading(
+                        spreadKey: 'celtic_cross',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
                     .then((value) => value ?? []),
               ),
               SpreadCardInterpretationWidget(
                 title: AppLocalizations.of(context).horseshoe,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'horseshoe',
+                  Localizations.localeOf(context).languageCode,
+                ),
                 future: TarotCardsDatabase.instance
-                    .readHorseshoe(taroCard.cardId,
-                        context.read<LocaleBloc>().state.languageCode)
+                    .readSpreadReading(
+                        spreadKey: 'horseshoe',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
                     .then((value) => value ?? []),
               ),
               SpreadCardInterpretationWidget(
                 title: AppLocalizations.of(context).thougthsFeelingsActions,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'thoughts_feelings_actions',
+                  Localizations.localeOf(context).languageCode,
+                ),
                 future: TarotCardsDatabase.instance
-                    .readThoughtsFeelingsActions(taroCard.cardId,
-                        context.read<LocaleBloc>().state.languageCode)
+                    .readSpreadReading(
+                        spreadKey: 'thoughts_feelings_actions',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
+              ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).forkInTheRoad,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'fork_in_the_road',
+                  Localizations.localeOf(context).languageCode,
+                ),
+                future: TarotCardsDatabase.instance
+                    .readSpreadReading(
+                        spreadKey: 'fork_in_the_road',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
+              ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).situation3,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'situation_3',
+                  Localizations.localeOf(context).languageCode,
+                ),
+                future: TarotCardsDatabase.instance
+                    .readSpreadReading(
+                        spreadKey: 'situation_3',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
+              ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).stationForTwo,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'station_for_two',
+                  Localizations.localeOf(context).languageCode,
+                ),
+                future: TarotCardsDatabase.instance
+                    .readSpreadReading(
+                        spreadKey: 'station_for_two',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
+              ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).union,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'union',
+                  Localizations.localeOf(context).languageCode,
+                ),
+                future: TarotCardsDatabase.instance
+                    .readSpreadReading(
+                        spreadKey: 'union',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
                     .then((value) => value ?? []),
               ),
               CombinationWidget(
@@ -208,9 +262,9 @@ class _CardPageState extends State<CardPage> {
               ),
             ],
           ),
-          const SourceWidget(
-            url: 'https://astrohelper.ru/gadaniya/taro/znachenie/',
-          ),
+          SizedBox(
+            height: 10,
+          )
         ],
       ),
     );
@@ -218,91 +272,108 @@ class _CardPageState extends State<CardPage> {
 
   /// Builds a labeled text block representing a single
   /// tarot card characteristic (e.g. category, meaning).
-  Widget _buildCardCharacteristic(String characteristic, String value) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FittedBox(
-          fit: BoxFit.fill,
-          child: Text(
-            characteristic,
+  WrappableText _buildCardCharacteristic(String characteristic, String value) {
+    return WrappableText(
+      text: TextSpan(
+        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+              fontSize: 14,
+              height: 1.3,
+            ),
+        children: [
+          TextSpan(
+            text: '$characteristic\n',
             style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                  color: Theme.of(context).colorScheme.onBackground,
+                  color: AppColors.primaryDark,
                   fontWeight: FontWeight.bold,
+                  fontSize: 14,
                 ),
           ),
-        ),
-        Text(value, style: Theme.of(context).textTheme.bodyMedium!),
-      ],
+          TextSpan(
+            text: value,
+          ),
+        ],
+      ),
     );
   }
 
   /// Builds a styled container with the tarot card image
   /// loaded from network and cached locally.
   Widget _buildTaroCardImage() {
-    return Container(
-      margin: const EdgeInsets.all(10),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(15)),
-      child: Column(
-        children: [
-          Expanded(
-              child: GestureDetector(
-            onTap: () {
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  return Dialog(
-                    backgroundColor: Colors.transparent,
-                    insetPadding: const EdgeInsets.all(20),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        InteractiveViewer(
-                          child: CachedNetworkImage(
-                            imageUrl: taroCard.imagePath,
-                            fit: BoxFit.contain,
-                            errorWidget: (context, url, error) =>
-                                const SizedBox(),
+    return SizedBox(
+      width: 200,
+      height: 345,
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 10,
+              spreadRadius: 3,
+              offset: const Offset(0, 4),
+            )
+          ],
+        ),
+        child: Column(
+          children: [
+            Expanded(
+                child: GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return Dialog(
+                      backgroundColor: Colors.transparent,
+                      insetPadding: const EdgeInsets.all(20),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          InteractiveViewer(
+                            child: CachedNetworkImage(
+                              imageUrl: taroCard.imagePath,
+                              fit: BoxFit.contain,
+                              errorWidget: (context, url, error) =>
+                                  const SizedBox(),
+                            ),
                           ),
-                        ),
-                        Positioned(
-                          top: 10,
-                          right: 10,
-                          child: IconButton(
-                            icon: const Icon(Icons.close,
-                                color: Colors.white, size: 30),
-                            onPressed: () => Navigator.of(context).pop(),
+                          Positioned(
+                            top: 10,
+                            right: 10,
+                            child: IconButton(
+                              icon: const Icon(Icons.close,
+                                  color: Colors.white, size: 30),
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-            child: Container(
-              width: double.infinity,
-              height: 300,
-              margin: const EdgeInsets.only(
-                  left: 10, right: 10, top: 10, bottom: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF5E017D),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: CachedNetworkImage(
-                  imageUrl: taroCard.imagePath,
-                  fit: BoxFit.cover,
-                  errorWidget: (context, url, error) => const SizedBox(),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+              child: Container(
+                width: double.infinity,
+                height: 300,
+                margin: const EdgeInsets.only(
+                    left: 10, right: 10, top: 10, bottom: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF5E017D),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(5),
+                  child: CachedNetworkImage(
+                    imageUrl: taroCard.imagePath,
+                    fit: BoxFit.cover,
+                    errorWidget: (context, url, error) => const SizedBox(),
+                  ),
                 ),
               ),
-            ),
-          )),
-        ],
+            )),
+          ],
+        ),
       ),
     );
   }

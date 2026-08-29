@@ -110,4 +110,34 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardMeaningTitle => 'значение карты';
+
+  @override
+  String get forkInTheRoad => 'развилка';
+
+  @override
+  String get situation3 => 'расклад на ситуацию — 3 карты';
+
+  @override
+  String get stationForTwo => 'вокзал для двоих';
+
+  @override
+  String get union => 'новый союз';
+
+  @override
+  String get spread => 'расклад';
+
+  @override
+  String get card => 'карта';
+
+  @override
+  String get spreadAdvice => 'совет';
+
+  @override
+  String get spreadLayout => 'позиции карт';
+
+  @override
+  String get spreadUsage => 'когда использовать';
+
+  @override
+  String get spreadDescription => 'описание';
 }

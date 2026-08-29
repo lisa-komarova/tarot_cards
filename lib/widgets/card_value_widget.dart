@@ -92,7 +92,7 @@ class _CardValueWidgetState extends State<CardValueWidget> {
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge!
-                    .copyWith(fontSize: 18)),
+                    .copyWith(fontSize: 17)),
           ),
           Text(AppLocalizations.of(context).reversed,
               style: Theme.of(context)
@@ -105,7 +105,7 @@ class _CardValueWidgetState extends State<CardValueWidget> {
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge!
-                    .copyWith(fontSize: 18)),
+                    .copyWith(fontSize: 17)),
           ),
         ],
       );

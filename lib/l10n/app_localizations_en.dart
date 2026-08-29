@@ -110,4 +110,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardMeaningTitle => 'card meaning';
+
+  @override
+  String get forkInTheRoad => 'the fork in the road';
+
+  @override
+  String get situation3 => 'situation spread — 3 cards';
+
+  @override
+  String get stationForTwo => 'station for two';
+
+  @override
+  String get union => 'finding new love ';
+
+  @override
+  String get spread => 'spread';
+
+  @override
+  String get card => 'card';
+
+  @override
+  String get spreadAdvice => 'guidance';
+
+  @override
+  String get spreadLayout => 'card positions';
+
+  @override
+  String get spreadUsage => 'when to use';
+
+  @override
+  String get spreadDescription => 'spread overview';
 }

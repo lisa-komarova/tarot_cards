@@ -48,6 +48,7 @@ dependencies:
   equatable: ^2.0.7
   flutter_bloc: ^9.1.1
   shared_preferences: ^2.5.3
+  float_column: ^4.1.0
 
 
 dev_dependencies:
@@ -98,6 +99,13 @@ flutter:
     - assets/icons/add.png
     - assets/icons/equals.png
     - assets/icons/back.png
+    - assets/images/spreads/celtic_cross.png
+    - assets/images/spreads/horseshoe.png
+    - assets/images/spreads/thoughts_feelings_actions.png
+    - assets/images/spreads/fork_in_the_road.png
+    - assets/images/spreads/situation_3.png
+    - assets/images/spreads/station_for_two.png
+    - assets/images/spreads/union.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.

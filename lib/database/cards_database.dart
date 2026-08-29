@@ -4,7 +4,9 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
 import 'package:taro_cards/models/card_combination.dart';
 import '../models/card_value.dart';
+import '../models/spread.dart';
 import '../models/spread_card_interpretation.dart';
+import '../models/spread_position.dart';
 import '../models/tarot_card.dart';
 
 /// Singleton class that manages the Tarot cards database.
@@ -126,111 +128,37 @@ class TarotCardsDatabase {
     }
   }
 
-  /// Retrieves a yearly reading for a specific card.
+  /// Retrieves a card interpretation reading for any specific spread.
   ///
-  /// Returns a list of [SpreadCardInterpretation] objects for each position in the year spread.
-  Future<List<SpreadCardInterpretation>?> readYearReading(
-      int cardId, String locale) async {
-    final db = await database;
-    final result = await db.rawQuery(
-        'SELECT ${locale == 'ru' ? 'p.title' : 'p.titleEn'} AS positionId, '
-        '${locale == 'ru' ? 'i.text' : 'i.textEn'} '
-        'FROM SpreadCardInterpretations i '
-        'JOIN SpreadPositions p '
-        'WHERE cardId = $cardId AND i.positionId = p.positionId');
-    if (result.isNotEmpty) {
-      return result
-          .map((json) => SpreadCardInterpretation.fromJson(json))
-          .toList();
-    } else {
-      return null;
-    }
-  }
-
-  /// Retrieves celtic cross reading for a specific card.
+  /// Pass the corresponding [spreadKey] (e.g., 'celtic_cross', 'year_reading',
+  /// 'fork_in_the_road'), alongside the [cardId] and [locale].
   ///
-  /// Returns a list of [SpreadCardInterpretation] objects for each position in a spread.
-  Future<List<SpreadCardInterpretation>?> readCelticCross(
-      int cardId, String locale) async {
+  /// Returns a list of [SpreadCardInterpretation] objects for each position
+  /// in the spread, ordered by the position's display index.
+  Future<List<SpreadCardInterpretation>?> readSpreadReading({
+    required String spreadKey,
+    required int cardId,
+    required String locale,
+  }) async {
     final db = await database;
     final isEn = locale == 'en';
-    final result = await db.rawQuery('''
-          SELECT 
-            sci.id,
-            sci.spreadId,
-            ${isEn ? 'sp.titleEn ' : 'sp.title'} AS positionTitle,
-            sci.cardId,
-            ${isEn ? 'sci.textEn AS text' : 'sci.text AS text'},
-            sci.orientation
-          FROM SpreadCardInterpretations sci
-          JOIN Spreads s ON s.spreadId = sci.spreadId
-          JOIN SpreadPositions sp ON sp.positionId = sci.positionId
-          WHERE s.spreadKey = ?
-            AND sci.cardId = ?
-          ORDER BY sp.orderIndex ASC
-        ''', ['celtic_cross', cardId]);
-    if (result.isNotEmpty) {
-      return result
-          .map((json) => SpreadCardInterpretation.fromJson(json))
-          .toList();
-    } else {
-      return null;
-    }
-  }
 
-  /// Retrieves horseshoe reading for a specific card.
-  ///
-  /// Returns a list of [SpreadCardInterpretation] objects for each position in a spread.
-  Future<List<SpreadCardInterpretation>?> readHorseshoe(
-      int cardId, String locale) async {
-    final db = await database;
-    final isEn = locale == 'en';
     final result = await db.rawQuery('''
-          SELECT 
-            sci.id,
-            sci.spreadId,
-            ${isEn ? 'sp.titleEn ' : 'sp.title'} AS positionTitle,
-            sci.cardId,
-            ${isEn ? 'sci.textEn AS text' : 'sci.text AS text'},
-            sci.orientation
-          FROM SpreadCardInterpretations sci
-          JOIN Spreads s ON s.spreadId = sci.spreadId
-          JOIN SpreadPositions sp ON sp.positionId = sci.positionId
-          WHERE s.spreadKey = ?
-            AND sci.cardId = ?
-          ORDER BY sp.orderIndex ASC
-        ''', ['horseshoe', cardId]);
-    if (result.isNotEmpty) {
-      return result
-          .map((json) => SpreadCardInterpretation.fromJson(json))
-          .toList();
-    } else {
-      return null;
-    }
-  }
+      SELECT 
+        sci.id,
+        sci.spreadId,
+        ${isEn ? 'sp.titleEn' : 'sp.title'} AS positionTitle,
+        sci.cardId,
+        ${isEn ? 'sci.textEn' : 'sci.text'} AS text,
+        sci.orientation
+      FROM SpreadCardInterpretations sci
+      JOIN Spreads s ON s.spreadId = sci.spreadId
+      JOIN SpreadPositions sp ON sp.positionId = sci.positionId
+      WHERE s.spreadKey = ?
+        AND sci.cardId = ?
+      ORDER BY sp.orderIndex ASC
+    ''', [spreadKey, cardId]);
 
-  /// Retrieves thoughts feelings actions reading for a specific card.
-  ///
-  /// Returns a list of [SpreadCardInterpretation] objects for each position in a spread.
-  Future<List<SpreadCardInterpretation>?> readThoughtsFeelingsActions(
-      int cardId, String locale) async {
-    final db = await database;
-    final isEn = locale == 'en';
-    final result = await db.rawQuery('''
-          SELECT 
-            sci.id,
-            sci.spreadId,
-            ${isEn ? 'sp.titleEn ' : 'sp.title'} AS positionTitle,
-            sci.cardId,
-            ${isEn ? 'sci.textEn AS text' : 'sci.text AS text'},
-            sci.orientation
-          FROM SpreadCardInterpretations sci
-          JOIN Spreads s ON s.spreadId = sci.spreadId
-          JOIN SpreadPositions sp ON sp.positionId = sci.positionId
-          WHERE s.spreadKey = ?
-            AND sci.cardId = ?
-          ORDER BY sp.orderIndex ASC
-        ''', ['thoughts_feelings_actions', cardId]);
     if (result.isNotEmpty) {
       return result
           .map((json) => SpreadCardInterpretation.fromJson(json))
@@ -257,6 +185,40 @@ class TarotCardsDatabase {
       whereArgs: [category],
     );
     return result.map((json) => TarotCard.fromJson(json)).toList();
+  }
+
+  /// Retrieves a specific spread by its [spreadKey] along with all its positions.
+  ///
+  /// [locale] determines whether Russian or English columns are used.
+  /// Positions are automatically sorted by their [orderIndex] in ascending order.
+  Future<Spread?> readSpread(String spreadKey, String locale) async {
+    final db = await database;
+    final isEn = locale == 'en';
+
+    final spreadMaps = await db.query(
+      tableSpreads,
+      columns: isEn ? SpreadsFields.valuesEn : SpreadsFields.values,
+      where: '${SpreadsFields.spreadKey} = ?',
+      whereArgs: [spreadKey],
+    );
+
+    if (spreadMaps.isEmpty) return null;
+
+    final int spreadId = spreadMaps.first[SpreadsFields.spreadId] as int;
+
+    final positionMaps = await db.query(
+      tableSpreadPositions,
+      columns:
+          isEn ? SpreadPositionsFields.valuesEn : SpreadPositionsFields.values,
+      where: '${SpreadPositionsFields.spreadId} = ?',
+      whereArgs: [spreadId],
+      orderBy: '${SpreadPositionsFields.orderIndex} ASC',
+    );
+
+    final positions =
+        positionMaps.map((json) => SpreadPosition.fromJson(json)).toList();
+
+    return Spread.fromJson(spreadMaps.first, positions: positions);
   }
 
   /// Closes the database.
