@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:float_column/float_column.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:taro_cards/bloc/tarot_card_event.dart';
 import 'package:taro_cards/bloc/tarot_card_state.dart';
 import 'package:taro_cards/models/card_value.dart';
 import 'package:taro_cards/models/tarot_card.dart';
@@ -49,8 +48,6 @@ class _CardPageState extends State<CardPage> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        context.read<TarotCardBloc>().add(LoadCardsByCategory(
-            taroCard.category, context.read<LocaleBloc>().state.languageCode));
         Navigator.of(context).pop();
         FocusManager.instance.primaryFocus?.unfocus();
       },
@@ -90,9 +87,6 @@ class _CardPageState extends State<CardPage> {
             backgroundColor: AppColors.background,
             leading: IconButton(
               onPressed: () {
-                context.read<TarotCardBloc>().add(LoadCardsByCategory(
-                    taroCard.category,
-                    context.read<LocaleBloc>().state.languageCode));
                 Navigator.of(context).pop();
                 FocusManager.instance.primaryFocus?.unfocus();
               },

@@ -69,6 +69,9 @@ class _CardPageListState extends State<TaroCardsList> {
   /// Each card is tappable and triggers navigation
   /// to the detailed card screen.
   Widget buildTaroCards() => GridView.builder(
+      key: PageStorageKey<String>(
+        'tarot_cards_${widget.taroCards.isNotEmpty ? widget.taroCards.first.category : 'empty'}',
+      ),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 200,
         childAspectRatio: 1 / 1.72,
@@ -103,7 +106,10 @@ class _CardPageListState extends State<TaroCardsList> {
                     width: double.infinity,
                     height: 300,
                     margin: const EdgeInsets.only(
-                        left: 10, right: 10, top: 10,),
+                      left: 10,
+                      right: 10,
+                      top: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF5E017D),
                       borderRadius: BorderRadius.circular(15),
@@ -118,8 +124,10 @@ class _CardPageListState extends State<TaroCardsList> {
                     ),
                   ),
                 ),
-                Container(height: 40,
-                    padding: const EdgeInsets.only(left: 10, bottom: 5, right: 10),
+                Container(
+                    height: 40,
+                    padding:
+                        const EdgeInsets.only(left: 10, bottom: 5, right: 10),
                     child: Align(
                         alignment: Alignment.center,
                         child: AutoSizeText(widget.taroCards[index].cardName,
@@ -176,17 +184,22 @@ class _CardPageListState extends State<TaroCardsList> {
     if (!mounted) return;
 
     widget.editingController.clear();
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            CardPage(cardId: widget.taroCards[_lastSelectedIndex].cardId),
+        builder: (context) => CardPage(
+          cardId: widget.taroCards[_lastSelectedIndex].cardId,
+        ),
       ),
     );
 
-    context.read<TarotCardBloc>().add(LoadTarotCardWithValues(
-        widget.taroCards[_lastSelectedIndex].cardId,
-        context.read<LocaleBloc>().state.languageCode));
+    context.read<TarotCardBloc>().add(
+          LoadTarotCardWithValues(
+            widget.taroCards[_lastSelectedIndex].cardId,
+            context.read<LocaleBloc>().state.languageCode,
+          ),
+        );
   }
 
   /// Handles the tap event on a card, increments the counter,

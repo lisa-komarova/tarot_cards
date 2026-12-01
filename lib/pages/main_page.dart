@@ -35,6 +35,10 @@ class _CardsListState extends State<MainPage> {
   /// Current list of tarot cards displayed on the screen.
   late List<TarotCard> taroCards;
 
+  /// Stores the last successfully loaded list of tarot cards
+  /// to restore it when the Bloc emits another state.
+  List<TarotCard>? _loadedCards;
+
   /// Backup list of tarot cards used for search filtering.
   ///
   /// Allows restoring the full list when the search query is cleared.
@@ -100,8 +104,6 @@ class _CardsListState extends State<MainPage> {
                       ? Locale('ru')
                       : Locale('en');
                   duplicateTaroCards.clear();
-                  //await TarotCardsDatabase().init(newLocale.languageCode);
-                  //appState.setLocale(newLocale);
                   final category;
 
                   switch (pageIndex) {
@@ -135,7 +137,6 @@ class _CardsListState extends State<MainPage> {
                   context.read<LocaleBloc>().add(
                         ChangeLocale(locale: newLocale, category: category),
                       );
-                  //refreshTaroCards(category);
                 },
                 child: SizedBox(
                   height: 60,
@@ -155,42 +156,31 @@ class _CardsListState extends State<MainPage> {
         body: BlocBuilder<TarotCardBloc, TarotCardState>(
           builder: (context, state) {
             if (state is TarotCardLoading) {
-              return Center(child: const CircularProgressIndicator());
-            } else if (state is TarotCardsLoaded) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
+
+            if (state is TarotCardsLoaded) {
               taroCards = state.cards;
+              _loadedCards = state.cards;
+
               if (duplicateTaroCards.isEmpty) {
-                duplicateTaroCards.clear();
                 duplicateTaroCards.addAll(taroCards);
               }
-              return Container(
-                alignment: Alignment.center,
-                child: taroCards.isEmpty
-                    ? Text(
-                        AppLocalizations.of(context).noSuchCards,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      )
-                    : isInternetConnected
-                        ? TaroCardsList(
-                            taroCards: taroCards,
-                            editingController: editingController,
-                          )
-                        : Padding(
-                            padding: const EdgeInsets.all(20.0),
-                            child: Center(
-                              child: Text(
-                                AppLocalizations.of(context)
-                                    .pleaseCheckInternetConnection,
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                          ),
-              );
-            } else if (state is TarotCardError) {
-              return Text('Ошибка: ${state.message}');
-            } else {
-              return SizedBox.shrink();
+
+              return _buildCardsContent(context);
             }
+
+            if (state is TarotCardError) {
+              return Text('Ошибка: ${state.message}');
+            }
+
+            if (_loadedCards != null) {
+              return _buildCardsContent(context);
+            }
+
+            return const SizedBox.shrink();
           },
         ),
         bottomNavigationBar: buildMyNavBar(context),
@@ -355,6 +345,34 @@ class _CardsListState extends State<MainPage> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Builds the card list or displays an appropriate message when it is unavailable.
+  Widget _buildCardsContent(BuildContext context) {
+    return Container(
+      alignment: Alignment.center,
+      child: taroCards.isEmpty
+          ? Text(
+              AppLocalizations.of(context).noSuchCards,
+              style: Theme.of(context).textTheme.titleLarge,
+            )
+          : isInternetConnected
+              ? TaroCardsList(
+                  taroCards: taroCards,
+                  editingController: editingController,
+                )
+              : Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Center(
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .pleaseCheckInternetConnection,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ),
     );
   }
 

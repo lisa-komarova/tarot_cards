@@ -29,6 +29,10 @@ import 'bloc/tarot_card_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   YandexAds.initialize();
   final prefs = await SharedPreferences.getInstance();
   final savedLocaleCode = await prefs.getString('locale');
