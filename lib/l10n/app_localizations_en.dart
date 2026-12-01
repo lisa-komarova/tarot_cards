@@ -140,4 +140,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spreadDescription => 'spread overview';
+
+  @override
+  String get career_change => 'career change';
+
+  @override
+  String get seven_chakras => 'seven chakras';
 }

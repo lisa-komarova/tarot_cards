@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
 import 'package:taro_cards/models/card_combination.dart';
+import '../models/card_symbol_model.dart';
 import '../models/card_value.dart';
 import '../models/spread.dart';
 import '../models/spread_card_interpretation.dart';
@@ -219,6 +220,35 @@ class TarotCardsDatabase {
         positionMaps.map((json) => SpreadPosition.fromJson(json)).toList();
 
     return Spread.fromJson(spreadMaps.first, positions: positions);
+  }
+
+  /// Retrieves all interactive symbols and their normalized coordinates
+  /// for a specific tarot card.
+  ///
+  /// [cardId] is the ID of the card, [locale] determines whether Russian
+  /// or English titles and meanings are returned.
+  Future<List<CardSymbol>> readCardSymbols({
+    required int cardId,
+    required String locale,
+  }) async {
+    final db = await database;
+    final isEn = locale == 'en';
+
+    final result = await db.rawQuery('''
+            SELECT 
+              cs.id,
+              cs.cardId,
+              cs.symbolId,
+              cs.x,
+              cs.y,
+              ${isEn ? 's.titleEn' : 's.titleRu'} AS title,
+              ${isEn ? 'COALESCE(cs.customMeaningEn, s.baseMeaningEn)' : 'COALESCE(cs.customMeaningRu, s.baseMeaningRu)'} AS meaning
+            FROM CardSymbols cs
+            JOIN Symbols s ON cs.symbolId = s.symbolId
+            WHERE cs.cardId = ?
+          ''', [cardId]);
+
+    return result.map((json) => CardSymbol.fromJson(json)).toList();
   }
 
   /// Closes the database.

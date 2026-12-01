@@ -361,6 +361,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'spread overview'**
   String get spreadDescription;
+
+  /// No description provided for @career_change.
+  ///
+  /// In en, this message translates to:
+  /// **'career change'**
+  String get career_change;
+
+  /// No description provided for @seven_chakras.
+  ///
+  /// In en, this message translates to:
+  /// **'seven chakras'**
+  String get seven_chakras;
 }
 
 class _AppLocalizationsDelegate

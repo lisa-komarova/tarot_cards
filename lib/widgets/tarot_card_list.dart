@@ -57,6 +57,13 @@ class _CardPageListState extends State<TaroCardsList> {
     _loadInterstitialAd();
   }
 
+  @override
+  void dispose() {
+    _interstitialAd?.destroy();
+    _interstitialAd = null;
+    super.dispose();
+  }
+
   /// Builds a grid view displaying tarot card previews.
   ///
   /// Each card is tappable and triggers navigation
@@ -82,7 +89,7 @@ class _CardPageListState extends State<TaroCardsList> {
               borderRadius: BorderRadius.circular(15),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withAlpha(10),
                   blurRadius: 10,
                   spreadRadius: 3,
                   offset: const Offset(0, 4),
@@ -184,16 +191,41 @@ class _CardPageListState extends State<TaroCardsList> {
 
   /// Handles the tap event on a card, increments the counter,
   /// and decides whether to show an ad or navigate directly.
-  void _handleTap(int index) async {
+  /// Handles card selection and displays an interstitial ad when needed.
+  Future<void> _handleTap(int index) async {
     _lastSelectedIndex = index;
+
     await incrementCardsShown();
     final number = await getNumberOfCardsShown();
 
     if (number % 4 == 0 && _interstitialAd != null) {
-      _interstitialAd!.show();
+      final ad = _interstitialAd!;
+
+      await ad.setAdEventListener(
+        eventListener: InterstitialAdEventListener(
+          onAdDismissed: () {
+            _navigateToCard();
+            ad.destroy();
+            _interstitialAd = null;
+            _loadInterstitialAd();
+          },
+          onAdFailedToShow: (error) {
+            _navigateToCard();
+            ad.destroy();
+            _interstitialAd = null;
+            _loadInterstitialAd();
+          },
+        ),
+      );
+
+      await ad.show();
+      await ad.waitForDismiss();
     } else {
       _navigateToCard();
-      if (number % 4 == 0) _loadInterstitialAd();
+
+      if (number % 4 == 0) {
+        _loadInterstitialAd();
+      }
     }
   }
 }

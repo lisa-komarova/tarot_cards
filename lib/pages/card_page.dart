@@ -16,13 +16,14 @@ import '../bloc/locale_bloc.dart';
 import '../bloc/tarot_card_bloc.dart';
 import '../database/cards_database.dart';
 import '../l10n/app_localizations.dart';
+import '../models/card_symbol_model.dart';
 import '../s.dart';
+import '../widgets/glowing_symbol_dot.dart';
 
 /// A page that displays detailed information about a tarot card,
 /// including its image, basic characteristics, meanings,
 /// yearly spread, combinations, and source link.
 class CardPage extends StatefulWidget {
-  /// Unique identifier of the tarot card.
   final int cardId;
 
   const CardPage({super.key, required this.cardId});
@@ -33,12 +34,15 @@ class CardPage extends StatefulWidget {
 class _CardPageState extends State<CardPage> {
   late TarotCard taroCard;
   late CardValue cardValue;
+  bool _areSymbolsVisible = true;
 
+  /// Initializes the page state.
   @override
   void initState() {
     super.initState();
   }
 
+  /// Builds the page and reacts to tarot card loading states.
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -70,9 +74,7 @@ class _CardPageState extends State<CardPage> {
     );
   }
 
-  /// Builds the main scrollable content of the tarot card page,
-  /// including image, characteristics, meanings, combinations,
-  /// advertisement, and source link.
+  /// Builds the scrollable content of the tarot card details page.
   Widget buildTaroCard() {
     return SingleChildScrollView(
       child: Column(
@@ -110,15 +112,11 @@ class _CardPageState extends State<CardPage> {
             child: FloatColumn(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Виджет, который будет обтекаться текстом
                 Floatable(
                   float: FCFloat.left,
-
-                  margin: const EdgeInsets.only(
-                      right: 10.0, bottom: 10.0), // Отступы от текста
+                  margin: const EdgeInsets.only(right: 10.0, bottom: 10.0),
                   child: _buildTaroCardImage(),
                 ),
-                // Элементы текста идут последовательно, а не в Column
                 _buildCardCharacteristic(
                     AppLocalizations.of(context).cardName, taroCard.cardName),
                 _buildCardCharacteristic(
@@ -257,6 +255,32 @@ class _CardPageState extends State<CardPage> {
                         locale: context.read<LocaleBloc>().state.languageCode)
                     .then((value) => value ?? []),
               ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).career_change,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'career_change',
+                  Localizations.localeOf(context).languageCode,
+                ),
+                future: TarotCardsDatabase.instance
+                    .readSpreadReading(
+                        spreadKey: 'career_change',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
+              ),
+              SpreadCardInterpretationWidget(
+                title: AppLocalizations.of(context).seven_chakras,
+                spreadFuture: TarotCardsDatabase.instance.readSpread(
+                  'seven_chakras',
+                  Localizations.localeOf(context).languageCode,
+                ),
+                future: TarotCardsDatabase.instance
+                    .readSpreadReading(
+                        spreadKey: 'seven_chakras',
+                        cardId: taroCard.cardId,
+                        locale: context.read<LocaleBloc>().state.languageCode)
+                    .then((value) => value ?? []),
+              ),
               CombinationWidget(
                 taroCard: taroCard,
               ),
@@ -270,8 +294,7 @@ class _CardPageState extends State<CardPage> {
     );
   }
 
-  /// Builds a labeled text block representing a single
-  /// tarot card characteristic (e.g. category, meaning).
+  /// Builds a labeled text block for a tarot card characteristic.
   WrappableText _buildCardCharacteristic(String characteristic, String value) {
     return WrappableText(
       text: TextSpan(
@@ -296,8 +319,7 @@ class _CardPageState extends State<CardPage> {
     );
   }
 
-  /// Builds a styled container with the tarot card image
-  /// loaded from network and cached locally.
+  /// Builds the tarot card image using network caching.
   Widget _buildTaroCardImage() {
     return SizedBox(
       width: 200,
@@ -309,7 +331,7 @@ class _CardPageState extends State<CardPage> {
           borderRadius: BorderRadius.circular(15),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 10,
               spreadRadius: 3,
               offset: const Offset(0, 4),
@@ -319,62 +341,230 @@ class _CardPageState extends State<CardPage> {
         child: Column(
           children: [
             Expanded(
-                child: GestureDetector(
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return Dialog(
-                      backgroundColor: Colors.transparent,
-                      insetPadding: const EdgeInsets.all(20),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          InteractiveViewer(
-                            child: CachedNetworkImage(
-                              imageUrl: taroCard.imagePath,
-                              fit: BoxFit.contain,
-                              errorWidget: (context, url, error) =>
-                                  const SizedBox(),
-                            ),
-                          ),
-                          Positioned(
-                            top: 10,
-                            right: 10,
-                            child: IconButton(
-                              icon: const Icon(Icons.close,
-                                  color: Colors.white, size: 30),
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
-              child: Container(
-                width: double.infinity,
-                height: 300,
-                margin: const EdgeInsets.only(
-                    left: 10, right: 10, top: 10, bottom: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF5E017D),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(5),
-                  child: CachedNetworkImage(
-                    imageUrl: taroCard.imagePath,
-                    fit: BoxFit.cover,
-                    errorWidget: (context, url, error) => const SizedBox(),
+              child: GestureDetector(
+                onTap: _openFullScreenCard,
+                child: Container(
+                  width: double.infinity,
+                  height: 300,
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF5E017D),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: CachedNetworkImage(
+                      imageUrl: taroCard.imagePath,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) => const SizedBox(),
+                    ),
                   ),
                 ),
               ),
-            )),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  /// Opens the full-screen card viewer and loads its symbols from SQLite.
+  void _openFullScreenCard() {
+    final String locale = Localizations.localeOf(context).languageCode;
+
+    final Future<List<CardSymbol>> symbolsFuture =
+        TarotCardsDatabase.instance.readCardSymbols(
+      cardId: taroCard.cardId,
+      locale: locale,
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.all(20),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  InteractiveViewer(
+                    minScale: 1.0,
+                    maxScale: 4.0,
+                    child: AspectRatio(
+                      aspectRatio: 0.58,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: FutureBuilder<List<CardSymbol>>(
+                          future: symbolsFuture,
+                          builder: (context, snapshot) {
+                            final symbols = snapshot.data ?? [];
+
+                            return _buildFullScreenCardWithSymbols(
+                              _areSymbolsVisible ? symbols : [],
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: Icon(
+                            _areSymbolsVisible
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                          onPressed: () {
+                            setDialogState(() {
+                              _areSymbolsVisible = !_areSymbolsVisible;
+                            });
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 30,
+                          ),
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop();
+                            setState(() {
+                              _areSymbolsVisible = true;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  /// Renders the card image with interactive symbol markers.
+  Widget _buildFullScreenCardWithSymbols(List<CardSymbol> symbols) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        const double hitAreaSize = 32.0;
+
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            CachedNetworkImage(
+              imageUrl: taroCard.imagePath,
+              fit: BoxFit.fill,
+              errorWidget: (context, url, error) => const SizedBox(),
+            ),
+            ...symbols.map((symbol) {
+              return Positioned(
+                left: (symbol.x * width) - (hitAreaSize / 2),
+                top: (symbol.y * height) - (hitAreaSize / 2),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _showSymbolDetails(symbol),
+                  child: const SizedBox(
+                    width: hitAreaSize,
+                    height: hitAreaSize,
+                    child: Center(
+                      child: GlowingSymbolDot(isLarge: true),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Displays the selected symbol's title and meaning in a bottom sheet.
+  void _showSymbolDetails(CardSymbol symbol) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E132B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Icon(
+                    Icons.star_rounded,
+                    size: 22,
+                    color: AppColors.lavenderLight,
+                    shadows: [
+                      const Shadow(
+                        color: AppColors.primary,
+                        blurRadius: 2.0,
+                      ),
+                      Shadow(
+                        color: AppColors.lavenderLight.withValues(alpha: 0.8),
+                        blurRadius: 8.0,
+                      ),
+                      Shadow(
+                        color: AppColors.primary.withValues(alpha: 0.45),
+                        blurRadius: 14.0,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      symbol.title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                symbol.meaning,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

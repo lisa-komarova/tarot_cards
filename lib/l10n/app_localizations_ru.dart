@@ -140,4 +140,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get spreadDescription => 'описание';
+
+  @override
+  String get career_change => 'поиск работы/ смена деятельности';
+
+  @override
+  String get seven_chakras => 'семь чакр';
 }
